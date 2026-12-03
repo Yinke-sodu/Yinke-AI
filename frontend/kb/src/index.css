@@ -1,0 +1,148 @@
+@import "tailwindcss/base";
+@import "tailwindcss/components";
+@import "tailwindcss/utilities";
+
+/* ============ 设计 Token (CSS Variables) ============ */
+:root {
+  /* 主色 */
+  --primary: #4f46e5;
+  --primary-hover: #dcdafa;
+  --primary-bg: rgba(79, 70, 229, 0.1);
+  --primary-border: rgba(79, 70, 229, 0.3);
+
+  /* 背景 */
+  --bg-page: #f4f4f7;
+  --bg-sidebar: #ffffff;
+  --bg-card: #ffffff;
+
+  /* 文字 */
+  --text-title: #0f172a;
+  --text-title-2: #171719;
+  --text-primary: #475569;
+  --text-primary-2: #181819;
+  --text-secondary: #5c5c61;
+  --text-secondary-2: #5d5c61;
+  --text-tertiary: #a4a3aa;
+  --text-version: #cfcfd5;
+
+  /* 边框 */
+  --border-default: #e2e8f0;
+  --border-light: #f4f4f7;
+  --border-soft: #e6e6ea;
+
+  /* 状态色 */
+  --success-badge: #25b57b;
+  --success-bg: #25b57b;
+  --overlay: rgba(0, 0, 0, 0.6);
+
+  /* 阴影 */
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.06);
+  --shadow-modal: 0 20px 60px rgba(0, 0, 0, 0.15);
+
+  /* 圆角 */
+  --radius-card: 12px;
+  --radius-modal: 16px;
+  --radius-btn: 8px;
+  --radius-item: 8px;
+  --radius-search: 12px;
+
+  /* 间距 */
+  --page-padding: 32px;
+  --sidebar-width: 260px;
+  --header-height: 58px;
+}
+
+/* ============ 基础样式 ============ */
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  width: 100%;
+}
+
+body {
+  font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Inter",
+    system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-primary);
+  background: var(--bg-page);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* 滚动条美化 */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #d1d5db;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #9ca3af;
+}
+
+/* 隐藏滚动条（用于弹窗内列表） */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* ============ 组件基类 ============ */
+@layer components {
+  .card {
+    @apply bg-bg-card rounded-card border border-border-light shadow-card;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 h-9 px-4 rounded-btn text-sm font-medium transition-all duration-150 cursor-pointer select-none border border-transparent;
+  }
+  .btn-primary {
+    @apply bg-primary text-white hover:opacity-90 border-primary;
+  }
+  .btn-secondary {
+    @apply bg-white text-text-primary border border-border-default hover:bg-gray-50;
+  }
+  .btn-ghost {
+    @apply bg-transparent text-text-primary hover:bg-gray-100;
+  }
+  .btn-purple {
+    @apply bg-primary-hover text-primary hover:opacity-90;
+  }
+
+  .sidebar-item {
+    @apply flex items-center gap-3 h-12 px-3 rounded-item cursor-pointer text-text-primary transition-colors;
+  }
+  .sidebar-item:hover {
+    @apply bg-gray-100;
+  }
+  .sidebar-item.active {
+    @apply bg-primary-bg text-primary font-bold;
+  }
+
+  .input {
+    @apply h-9 px-3 rounded-btn border border-border-default text-sm outline-none focus:border-primary focus:ring-1 focus:ring-[color:var(--primary-border)] transition-colors;
+  }
+
+  .overlay {
+    @apply fixed inset-0 bg-overlay z-40;
+  }
+
+  .modal-panel {
+    @apply bg-white rounded-modal border border-border-default shadow-modal overflow-hidden;
+  }
+}

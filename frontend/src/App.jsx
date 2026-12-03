@@ -311,6 +311,10 @@ export default function App() {
           setPage('assistant');
           setSidebarOpen(false);
         }}
+        onOpenKnowledge={() => {
+          setPage('kb');
+          setSidebarOpen(false);
+        }}
         onOpenSettings={() => {
           setPage('settings');
           setSidebarOpen(false);
@@ -395,6 +399,10 @@ export default function App() {
           <AssistantPage onOpen={handleOpenAssistantChat} />
         ) : page === 'settings' ? (
           <SettingsPage />
+        ) : page === 'kb' ? (
+          <div className="kb-page">
+            <iframe className="kb-frame" src="/kb/index.html" title="知识库" />
+          </div>
         ) : (
           <>
             <div className="chat-scroll">

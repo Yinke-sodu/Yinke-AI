@@ -3,6 +3,7 @@ import {
   MessageSquarePlus,
   Lightbulb,
   Compass,
+  BookOpen,
   ChevronRight,
   Trash2,
   Settings,
@@ -17,6 +18,7 @@ export default function Sidebar({
   onDelete,
   onClearGroup,
   onOpenAssistant,
+  onOpenKnowledge,
   onOpenSettings,
   onClose,
 }) {
@@ -61,10 +63,15 @@ export default function Sidebar({
           <span>定时任务</span>
           <ChevronRight size={15} strokeWidth={1.5} />
         </button>
+        <button type="button" className="side-nav-item" onClick={onOpenKnowledge}>
+          <BookOpen size={15} strokeWidth={1.5} />
+          <span>知识库</span>
+          <ChevronRight size={15} strokeWidth={1.5} />
+        </button>
       </nav>
 
       <div className="side-sections">
-        {groups.map((group) => (
+        {groups.filter((group) => group.items.length > 0).map((group) => (
           <section className="side-group" key={group.key}>
             <div className="group-header">
               <span className="group-title">{group.title}</span>
@@ -80,10 +87,7 @@ export default function Sidebar({
             </div>
 
             <nav className="conversation-list">
-              {group.items.length === 0 ? (
-                <p className="conversation-empty">暂无{group.title}</p>
-              ) : (
-                group.items.map((conversation) => (
+              {group.items.map((conversation) => (
                   <div
                     key={conversation.id}
                     className={`conversation-item ${conversation.id === activeId ? 'active' : ''}`}
@@ -111,7 +115,7 @@ export default function Sidebar({
                     </button>
                   </div>
                 ))
-              )}
+              }
             </nav>
           </section>
         ))}

@@ -1,5 +1,6 @@
 node_modules/
 dist/
+frontend/public/kb/
 .DS_Store
 .env
 npm-debug.log*

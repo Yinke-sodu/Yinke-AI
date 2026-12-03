@@ -110,6 +110,11 @@ export default function Composer({ onSend, onStop, pending, placeholder, variant
   }
 
   function handleKeyDown(event) {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'a') {
+      event.preventDefault();
+      textareaRef.current?.select();
+      return;
+    }
     if (event.key !== 'Enter' || event.shiftKey) return;
     if (event.nativeEvent.isComposing || composingRef.current) return;
     event.preventDefault();
