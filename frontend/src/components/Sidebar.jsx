@@ -1,18 +1,19 @@
 import {
   PanelLeft,
   MessageSquarePlus,
-  Lightbulb,
-  Compass,
-  BookOpen,
   ChevronRight,
   Trash2,
   Settings,
 } from 'lucide-react';
+import assistantIcon from '../assets/nav-assistant.png';
+import scheduleIcon from '../assets/nav-schedule.png';
+import knowledgeIcon from '../assets/nav-knowledge.png';
 
 export default function Sidebar({
   open,
   conversations,
   activeId,
+  page,
   onNewChat,
   onSelect,
   onDelete,
@@ -22,11 +23,9 @@ export default function Sidebar({
   onOpenSettings,
   onClose,
 }) {
-  const sorted = [...conversations].sort((a, b) => b.updatedAt - a.updatedAt);
-  const groups = [
-    { key: 'project', title: '项目', items: sorted.filter((item) => item.assistant) },
-    { key: 'chat', title: '对话', items: sorted.filter((item) => !item.assistant) },
-  ];
+  const items = [...conversations]
+    .filter((item) => !item.assistant)
+    .sort((a, b) => b.updatedAt - a.updatedAt);
 
   return (
     <aside className={`sidebar ${open ? 'sidebar-open' : ''}`}>
@@ -53,33 +52,41 @@ export default function Sidebar({
       </div>
 
       <nav className="side-nav">
-        <button type="button" className="side-nav-item" onClick={onOpenAssistant}>
-          <Lightbulb size={15} strokeWidth={1.5} />
+        <button
+          type="button"
+          className={`side-nav-item ${page === 'assistant' ? 'active' : ''}`}
+          onClick={onOpenAssistant}
+        >
+          <img className="side-nav-icon" src={assistantIcon} alt="" />
           <span>个人助手</span>
           <ChevronRight size={15} strokeWidth={1.5} />
         </button>
         <button type="button" className="side-nav-item">
-          <Compass size={15} strokeWidth={1.5} />
+          <img className="side-nav-icon" src={scheduleIcon} alt="" />
           <span>定时任务</span>
           <ChevronRight size={15} strokeWidth={1.5} />
         </button>
-        <button type="button" className="side-nav-item" onClick={onOpenKnowledge}>
-          <BookOpen size={15} strokeWidth={1.5} />
+        <button
+          type="button"
+          className={`side-nav-item ${page === 'kb' ? 'active' : ''}`}
+          onClick={onOpenKnowledge}
+        >
+          <img className="side-nav-icon" src={knowledgeIcon} alt="" />
           <span>知识库</span>
           <ChevronRight size={15} strokeWidth={1.5} />
         </button>
       </nav>
 
       <div className="side-sections">
-        {groups.filter((group) => group.items.length > 0).map((group) => (
-          <section className="side-group" key={group.key}>
+        {items.length > 0 && (
+          <section className="side-group">
             <div className="group-header">
-              <span className="group-title">{group.title}</span>
+              <span className="group-title">对话</span>
               <button
                 type="button"
                 className="group-clear"
-                aria-label={`全部清除${group.title}`}
-                onClick={() => onClearGroup(group.key)}
+                aria-label="全部清除对话"
+                onClick={() => onClearGroup('chat')}
               >
                 <Trash2 size={16} strokeWidth={1.3} />
                 <span className="group-clear-tooltip" role="tooltip">全部清除</span>
@@ -87,38 +94,42 @@ export default function Sidebar({
             </div>
 
             <nav className="conversation-list">
-              {group.items.map((conversation) => (
-                  <div
-                    key={conversation.id}
-                    className={`conversation-item ${conversation.id === activeId ? 'active' : ''}`}
+              {items.map((conversation) => (
+                <div
+                  key={conversation.id}
+                  className={`conversation-item ${
+                    conversation.id === activeId &&
+                    (conversation.kb ? page === 'kb' : page === 'chat')
+                      ? 'active'
+                      : ''
+                  }`}
+                >
+                  <button
+                    type="button"
+                    className="conversation-button"
+                    onClick={() => onSelect(conversation.id)}
                   >
-                    <button
-                      type="button"
-                      className="conversation-button"
-                      onClick={() => onSelect(conversation.id)}
-                    >
-                      <img
-                        className="conversation-avatar"
-                        src={conversation.assistant?.icon || '/assets/conversation-avatar.png'}
-                        alt=""
-                        style={{ background: conversation.assistant?.iconBg || '#d5d7ef' }}
-                      />
-                      <span className="conversation-title">{conversation.title}</span>
-                    </button>
-                    <button
-                      type="button"
-                      className="conversation-delete"
-                      aria-label={`删除对话：${conversation.title}`}
-                      onClick={() => onDelete(conversation.id)}
-                    >
-                      <Trash2 size={16} strokeWidth={1.3} />
-                    </button>
-                  </div>
-                ))
-              }
+                    <img
+                      className="conversation-avatar"
+                      src={conversation.assistant?.icon || '/assets/conversation-avatar.png'}
+                      alt=""
+                      style={{ background: conversation.assistant?.iconBg || '#d5d7ef' }}
+                    />
+                    <span className="conversation-title">{conversation.title}</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="conversation-delete"
+                    aria-label={`删除对话：${conversation.title}`}
+                    onClick={() => onDelete(conversation.id)}
+                  >
+                    <Trash2 size={16} strokeWidth={1.3} />
+                  </button>
+                </div>
+              ))}
             </nav>
           </section>
-        ))}
+        )}
       </div>
 
       <div className="sidebar-foot">

@@ -68,11 +68,14 @@ app.get('/api/health', async (req, res) => {
 
 // 非流式对话接口
 app.post('/api/chat', async (req, res) => {
-  const { messages } = req.body || {};
+  const { messages, model } = req.body || {};
 
   if (!Array.isArray(messages) || messages.length === 0) {
     return res.status(400).json({ error: '请求缺少有效的 messages 数组。' });
   }
+
+  const targetModel =
+    typeof model === 'string' && model.trim() ? model.trim() : MODEL;
 
   const cleaned = [];
   for (const message of messages) {
@@ -88,8 +91,8 @@ app.post('/api/chat', async (req, res) => {
   }
 
   const payload = {
-    model: MODEL,
-    stream: false,
+    model: targetModel,
+    stream: true,
     // qwen3.5 默认会先输出思考过程，本地 CPU 推理较慢，第一版关闭思考以更快返回正文
     think: false,
     messages: [{ role: 'system', content: SYSTEM_PROMPT }, ...cleaned],
@@ -114,39 +117,95 @@ app.post('/api/chat', async (req, res) => {
       REQUEST_TIMEOUT,
     );
 
-    const data = await response.json().catch(() => ({}));
-
     if (!response.ok) {
+      const data = await response.json().catch(() => ({}));
       const detail = data?.error || `Ollama 返回状态码 ${response.status}`;
       const isMissingModel = /not found|pull/i.test(detail);
       return res.status(isMissingModel ? 404 : 502).json({
         error: isMissingModel
-          ? `本地尚未安装模型 ${MODEL}，请先运行 "ollama pull ${MODEL}"。`
+          ? `本地尚未安装模型 ${targetModel}，请先运行 "ollama pull ${targetModel}"。`
           : `Ollama 调用失败：${detail}`,
       });
     }
 
-    const reply = data?.message?.content?.trim();
-    if (!reply) {
-      return res.status(502).json({ error: 'Ollama 返回了空内容，请稍后重试。' });
+    if (!response.body) {
+      return res.status(502).json({ error: 'Ollama 未返回流式内容。' });
     }
 
-    res.json({
-      reply,
-      model: data.model || MODEL,
-      totalDuration: data.total_duration ?? null,
-      evalCount: data.eval_count ?? null,
-    });
+    res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-cache, no-transform');
+    res.setHeader('Connection', 'keep-alive');
+    res.setHeader('X-Accel-Buffering', 'no');
+    res.flushHeaders?.();
+
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+    let received = false;
+
+    const handleLine = (line) => {
+      const trimmed = line.trim();
+      if (!trimmed) return;
+      let chunk;
+      try {
+        chunk = JSON.parse(trimmed);
+      } catch {
+        return;
+      }
+      if (chunk.error) {
+        res.write(`data: ${JSON.stringify({ error: chunk.error })}\n\n`);
+        return;
+      }
+      const delta = chunk.message?.content || '';
+      if (delta) {
+        received = true;
+        res.write(`data: ${JSON.stringify({ delta })}\n\n`);
+      }
+      if (chunk.done) {
+        res.write(
+          `data: ${JSON.stringify({
+            done: true,
+            model: chunk.model || targetModel,
+            totalDuration: chunk.total_duration ?? null,
+            evalCount: chunk.eval_count ?? null,
+          })}\n\n`,
+        );
+      }
+    };
+
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      let index;
+      while ((index = buffer.indexOf('\n')) >= 0) {
+        handleLine(buffer.slice(0, index));
+        buffer = buffer.slice(index + 1);
+      }
+    }
+    if (buffer) handleLine(buffer);
+
+    if (!received) {
+      res.write(`data: ${JSON.stringify({ error: 'Ollama 返回了空内容，请稍后重试。' })}\n\n`);
+    }
+    res.end();
   } catch (error) {
     if (clientAbort.signal.aborted) return;
     if (error.name === 'AbortError') {
-      return res.status(504).json({ error: '模型响应超时，请稍后重试。' });
+      if (!res.headersSent) return res.status(504).json({ error: '模型响应超时，请稍后重试。' });
+      return res.end();
     }
     if (error.cause?.code === 'ECONNREFUSED' || error.message?.includes('fetch failed')) {
-      return res.status(503).json({ error: unavailableMessage() });
+      if (!res.headersSent) return res.status(503).json({ error: unavailableMessage() });
+      res.write(`data: ${JSON.stringify({ error: unavailableMessage() })}\n\n`);
+      return res.end();
     }
     console.error('[chat error]', error);
-    res.status(500).json({ error: '服务器内部错误，请查看后端日志。' });
+    if (!res.headersSent) {
+      return res.status(500).json({ error: '服务器内部错误，请查看后端日志。' });
+    }
+    res.write(`data: ${JSON.stringify({ error: '服务器内部错误，请查看后端日志。' })}\n\n`);
+    res.end();
   }
 });
 

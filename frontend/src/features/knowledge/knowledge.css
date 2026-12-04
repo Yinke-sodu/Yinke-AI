@@ -1,0 +1,298 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============ 设计 Token (CSS Variables) ============ */
+/* 作用域限定在知识库容器内，避免与主应用全局 token 冲突 */
+.kb-root {
+  /* 主色 */
+  --primary: #4f46e5;
+  --primary-hover: #dcdafa;
+  --primary-bg: rgba(79, 70, 229, 0.1);
+  --primary-border: rgba(79, 70, 229, 0.3);
+
+  /* 背景 */
+  --bg-page: #f4f4f7;
+  --bg-sidebar: #ffffff;
+  --bg-card: #ffffff;
+
+  /* 文字 */
+  --text-title: #0f172a;
+  --text-title-2: #171719;
+  --text-primary: #475569;
+  --text-primary-2: #181819;
+  --text-secondary: #5c5c61;
+  --text-secondary-2: #5d5c61;
+  --text-tertiary: #a4a3aa;
+  --text-version: #cfcfd5;
+
+  /* 边框 */
+  --border-default: #e2e8f0;
+  --border-light: #f4f4f7;
+  --border-soft: #e6e6ea;
+
+  /* 状态色 */
+  --success-badge: #25b57b;
+  --success-bg: #25b57b;
+  --overlay: rgba(0, 0, 0, 0.6);
+
+  /* 阴影 */
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.06);
+  --shadow-modal: 0 20px 60px rgba(0, 0, 0, 0.15);
+
+  /* 圆角 */
+  --radius-card: 12px;
+  --radius-modal: 16px;
+  --radius-btn: 8px;
+  --radius-item: 8px;
+  --radius-search: 12px;
+
+  /* 间距 */
+  --page-padding: 32px;
+  --sidebar-width: 260px;
+  --header-height: 58px;
+
+  /* 基础排版与布局 */
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Inter",
+    system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-primary);
+  background: var(--bg-card);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* 滚动条美化 */
+.kb-root ::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.kb-root ::-webkit-scrollbar-track {
+  background: transparent;
+}
+.kb-root ::-webkit-scrollbar-thumb {
+  background: #d1d5db;
+  border-radius: 3px;
+}
+.kb-root ::-webkit-scrollbar-thumb:hover {
+  background: #9ca3af;
+}
+
+/* 隐藏滚动条（用于弹窗内列表） */
+.kb-root .no-scrollbar {
+  scrollbar-width: none;
+}
+.kb-root .no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* ============ 组件基类 ============ */
+@layer components {
+  .card {
+    @apply bg-bg-card rounded-card border border-border-light shadow-card;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 h-9 px-4 rounded-btn text-sm font-medium transition-all duration-150 cursor-pointer select-none border border-transparent;
+  }
+  .btn-primary {
+    @apply bg-primary text-white hover:opacity-90 border-primary;
+  }
+  .btn-secondary {
+    @apply bg-white text-text-primary border border-border-default hover:bg-gray-50;
+  }
+  .btn-ghost {
+    @apply bg-transparent text-text-primary hover:bg-gray-100;
+  }
+  .btn-purple {
+    @apply bg-primary-hover text-primary hover:opacity-90;
+  }
+
+  .sidebar-item {
+    @apply flex items-center gap-3 h-12 px-3 rounded-item cursor-pointer text-text-primary transition-colors;
+  }
+  .sidebar-item:hover {
+    @apply bg-gray-100;
+  }
+  .sidebar-item.active {
+    @apply bg-primary-bg text-primary font-bold;
+  }
+
+  .input {
+    @apply h-9 px-3 rounded-btn border border-border-default text-sm outline-none focus:border-primary focus:ring-1 focus:ring-[color:var(--primary-border)] transition-colors;
+  }
+
+  .overlay {
+    @apply fixed inset-0 bg-overlay z-40;
+  }
+
+  .modal-panel {
+    @apply bg-white rounded-modal border border-border-default shadow-modal overflow-hidden;
+  }
+}
+
+/* ============ 知识库对话页 ============ */
+.kb-chat {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--bg-card);
+}
+
+/* 标题左边缘与 860 内容列对齐 */
+.kb-chat-topbar .topbar-title {
+  margin-left: max(12px, calc(50% - 430px));
+}
+
+.kb-chat-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.kb-chat-body {
+  width: 860px;
+  max-width: calc(100% - 64px);
+  margin: 0 auto;
+  padding: 20px 0 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.kb-chat-user {
+  align-self: flex-end;
+  max-width: 78%;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #f4f4f7;
+  color: #181819;
+  font-size: 14px;
+  line-height: 22px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.kb-chat-answer {
+  font-size: 14px;
+  line-height: 24px;
+  color: #475569;
+}
+
+.kb-chat-thinking {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  line-height: 20px;
+  color: #a4a3aa;
+}
+
+.kb-chat-divider {
+  height: 1px;
+  background: #e6e6eb;
+  margin: 12px 0;
+}
+
+.kb-chat-typing {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 0;
+}
+
+.kb-chat-typing .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #4f46e5;
+  opacity: 0.45;
+  animation: bounce 1.2s infinite ease-in-out;
+}
+
+.kb-chat-typing .dot:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.kb-chat-typing .dot:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+.kb-chat-error {
+  font-size: 13px;
+  line-height: 20px;
+  color: #dc2626;
+}
+
+.kb-chat-dock {
+  flex-shrink: 0;
+  padding: 0 32px 16px;
+  display: flex;
+  justify-content: center;
+}
+
+.kb-chat-dock .composer {
+  max-width: 860px;
+}
+
+/* 知识库回答排版 */
+.kb-chat .markdown p {
+  margin: 0 0 12px;
+  font-size: 14px;
+  line-height: 24px;
+  color: #475569;
+}
+
+.kb-chat .markdown h2,
+.kb-chat .markdown h3,
+.kb-chat .markdown h4,
+.kb-chat .markdown h5,
+.kb-chat .markdown h6 {
+  margin: 24px 0 12px;
+  font-size: 14px;
+  line-height: 19.6px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.kb-chat .markdown strong {
+  color: #0f172a;
+  font-weight: 600;
+}
+
+.kb-chat .markdown ul,
+.kb-chat .markdown ol {
+  margin: 0 0 12px;
+  padding-left: 16px;
+  list-style: none;
+}
+
+.kb-chat .markdown li {
+  position: relative;
+  margin: 0 0 12px;
+  font-size: 13px;
+  line-height: 20px;
+  color: #475569;
+}
+
+.kb-chat .markdown li::before {
+  content: "";
+  position: absolute;
+  left: -16px;
+  top: 7px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #635bff;
+}
+
+.kb-chat .markdown hr {
+  border: none;
+  border-top: 1px solid #e6e6eb;
+  margin: 16px 0;
+}

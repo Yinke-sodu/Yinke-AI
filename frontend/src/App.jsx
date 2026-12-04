@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Menu, Bell, CircleAlert } from 'lucide-react';
 import Sidebar from './components/Sidebar';
 import MessageList from './components/MessageList';
@@ -7,6 +8,10 @@ import ConfirmDialog from './components/ConfirmDialog';
 import Toast from './components/Toast';
 import AssistantPage from './components/AssistantPage';
 import SettingsPage from './components/SettingsPage';
+import { streamChat } from './lib/streamChat';
+import KnowledgeOverviewPage from './features/knowledge/pages/Overview';
+import KnowledgeChatPage from './features/knowledge/pages/Chat';
+import KnowledgeModelConfigPage from './features/knowledge/pages/ModelConfig';
 
 const STORAGE_KEY = 'local-ai-chat:conversations';
 const DEFAULT_MODEL = 'qwen3.5:4b';
@@ -54,16 +59,25 @@ function loadConversations() {
 }
 
 export default function App() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const page = location.pathname.startsWith('/knowledge')
+    ? 'kb'
+    : location.pathname === '/assistant'
+      ? 'assistant'
+      : location.pathname === '/settings'
+        ? 'settings'
+        : 'chat';
   const [conversations, setConversations] = useState(loadConversations);
   const [activeId, setActiveId] = useState(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [page, setPage] = useState('chat');
   const [draftAssistant, setDraftAssistant] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [clearGroupTarget, setClearGroupTarget] = useState(null);
   const [health, setHealth] = useState({ status: 'checking', model: DEFAULT_MODEL, modelReady: true });
+  const [model, setModel] = useState('');
   const [toastVisible, setToastVisible] = useState(false);
   const lastFailedMessage = useRef('');
   const abortRef = useRef(null);
@@ -77,7 +91,8 @@ export default function App() {
 
   useEffect(() => () => clearTimeout(toastTimerRef.current), []);
 
-  const activeConversation = conversations.find((item) => item.id === activeId) || null;
+  const activeConversation =
+    conversations.find((item) => item.id === activeId && !item.kb) || null;
   const messages = activeConversation?.messages ?? [];
   const emptyAssistant = activeConversation?.assistant || draftAssistant;
 
@@ -91,12 +106,16 @@ export default function App() {
       const response = await fetch('/api/health');
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Ollama 未连接');
+      const installed = data.installedModels || [];
       setHealth({
         status: 'online',
         model: data.model || DEFAULT_MODEL,
         modelReady: Boolean(data.modelReady),
-        installedModels: data.installedModels || [],
+        installedModels: installed,
       });
+      setModel((prev) =>
+        prev && installed.includes(prev) ? prev : data.model || DEFAULT_MODEL,
+      );
     } catch (err) {
       setHealth({
         status: 'offline',
@@ -126,28 +145,29 @@ export default function App() {
     const controller = new AbortController();
     abortRef.current = controller;
 
+    const assistantId = createId();
+    updateConversation(conversationId, (item) => ({
+      ...item,
+      messages: [
+        ...item.messages,
+        { id: assistantId, role: 'assistant', content: '', createdAt: Date.now() },
+      ],
+    }));
+
     try {
-      const response = await fetch('/api/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          messages: requestMessages.map(({ role, content }) => ({ role, content })),
-        }),
+      await streamChat({
+        messages: requestMessages,
+        model,
         signal: controller.signal,
+        onDelta: (_delta, full) => {
+          updateConversation(conversationId, (item) => ({
+            ...item,
+            messages: item.messages.map((message) =>
+              message.id === assistantId ? { ...message, content: full } : message,
+            ),
+          }));
+        },
       });
-      const data = await response.json().catch(() => ({}));
-
-      if (!response.ok) {
-        throw new Error(data.error || '请求失败，请稍后重试。');
-      }
-
-      updateConversation(conversationId, (item) => ({
-        ...item,
-        messages: [
-          ...item.messages,
-          { role: 'assistant', content: data.reply, createdAt: Date.now() },
-        ],
-      }));
       setHealth((prev) =>
         prev.status === 'online' ? prev : { ...prev, status: 'online', modelReady: true },
       );
@@ -155,6 +175,17 @@ export default function App() {
     } catch (err) {
       // 用户主动停止生成时不提示错误
       if (err.name === 'AbortError') return;
+      // 尚未收到任何内容时移除空气泡
+      updateConversation(conversationId, (item) => {
+        const target = item.messages.find((message) => message.id === assistantId);
+        if (target && !target.content) {
+          return {
+            ...item,
+            messages: item.messages.filter((message) => message.id !== assistantId),
+          };
+        }
+        return item;
+      });
       const message =
         err instanceof TypeError
           ? '无法连接到后端服务（http://localhost:3001），请确认后端已启动。'
@@ -220,15 +251,16 @@ export default function App() {
   function handleNewChat() {
     setActiveId(null);
     setDraftAssistant(null);
-    setPage('chat');
+    navigate('/');
     setError('');
     setSidebarOpen(false);
   }
 
   function handleSelectConversation(id) {
+    const conversation = conversations.find((item) => item.id === id);
     setActiveId(id);
     setDraftAssistant(null);
-    setPage('chat');
+    navigate(conversation?.kb ? '/knowledge/chat' : '/');
     setError('');
     setSidebarOpen(false);
   }
@@ -236,7 +268,7 @@ export default function App() {
   function handleOpenAssistantChat(assistant) {
     setActiveId(null);
     setDraftAssistant(assistant);
-    setPage('chat');
+    navigate('/');
     setError('');
     setSidebarOpen(false);
   }
@@ -290,12 +322,6 @@ export default function App() {
   }
 
   const isEmpty = messages.length === 0;
-  const healthClass =
-    health.status === 'online' && health.modelReady
-      ? 'status-ok'
-      : health.status === 'checking'
-        ? 'status-checking'
-        : 'status-error';
 
   return (
     <div className="app">
@@ -303,20 +329,21 @@ export default function App() {
         open={sidebarOpen}
         conversations={conversations}
         activeId={activeId}
+        page={page}
         onNewChat={handleNewChat}
         onSelect={handleSelectConversation}
         onDelete={requestDeleteConversation}
         onClearGroup={requestClearGroup}
         onOpenAssistant={() => {
-          setPage('assistant');
+          navigate('/assistant');
           setSidebarOpen(false);
         }}
         onOpenKnowledge={() => {
-          setPage('kb');
+          navigate('/knowledge');
           setSidebarOpen(false);
         }}
         onOpenSettings={() => {
-          setPage('settings');
+          navigate('/settings');
           setSidebarOpen(false);
         }}
         onClose={() => setSidebarOpen(false)}
@@ -352,6 +379,7 @@ export default function App() {
       )}
 
       <main className="main">
+        {page !== 'kb' && (
         <header className="topbar">
           <button
             type="button"
@@ -379,29 +407,34 @@ export default function App() {
           <div className="topbar-spacer" />
 
           <div className="topbar-actions">
-            <button
-              type="button"
-              className="health-pill"
-              onClick={checkHealth}
-              title="点击重新检测 Ollama 连接"
-              aria-label="重新检测 Ollama 连接"
-            >
-              <span className={`status-dot ${healthClass}`} />
-            </button>
-
             <button type="button" className="icon-button bell-button" aria-label="通知">
               <BellIcon />
             </button>
           </div>
         </header>
+        )}
 
         {page === 'assistant' ? (
           <AssistantPage onOpen={handleOpenAssistantChat} />
         ) : page === 'settings' ? (
           <SettingsPage />
         ) : page === 'kb' ? (
-          <div className="kb-page">
-            <iframe className="kb-frame" src="/kb/index.html" title="知识库" />
+          <div className="kb-root">
+            {location.pathname === '/knowledge/chat' ? (
+              <KnowledgeChatPage
+                activeId={activeId}
+                conversations={conversations}
+                onCreateConversation={(conversation) => {
+                  setConversations((prev) => [conversation, ...prev]);
+                  setActiveId(conversation.id);
+                }}
+                onUpdateConversation={updateConversation}
+              />
+            ) : location.pathname === '/knowledge/model' ? (
+              <KnowledgeModelConfigPage />
+            ) : (
+              <KnowledgeOverviewPage />
+            )}
           </div>
         ) : (
           <>
@@ -438,7 +471,10 @@ export default function App() {
                       onSend={sendMessage}
                       onStop={stopReply}
                       messages={activeConversation?.messages || []}
-                      modelName={health.model}
+                      models={health.installedModels || []}
+                      model={model}
+                      onModelChange={setModel}
+                      modelName={model || health.model}
                       modelOnline={health.status === 'online' && health.modelReady}
                       placeholder="有问题尽管问"
                     />
@@ -487,7 +523,10 @@ export default function App() {
                     onSend={sendMessage}
                     onStop={stopReply}
                     messages={activeConversation?.messages || []}
-                    modelName={health.model}
+                    models={health.installedModels || []}
+                    model={model}
+                    onModelChange={setModel}
+                    modelName={model || health.model}
                     modelOnline={health.status === 'online' && health.modelReady}
                     placeholder="有问题尽管问"
                   />
@@ -518,7 +557,10 @@ export default function App() {
                 onSend={sendMessage}
                 onStop={stopReply}
                 messages={activeConversation?.messages || []}
-                modelName={health.model}
+                models={health.installedModels || []}
+                model={model}
+                onModelChange={setModel}
+                modelName={model || health.model}
                 modelOnline={health.status === 'online' && health.modelReady}
                 placeholder="有问题尽管问"
               />

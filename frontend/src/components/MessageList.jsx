@@ -38,14 +38,15 @@ function InlineText({ text }) {
   });
 }
 
-function MarkdownText({ text }) {
+export function MarkdownText({ text }) {
   const blocks = [];
   let list = null;
+  let listOrdered = false;
   let paragraph = [];
 
   function flushList() {
     if (list) {
-      blocks.push({ type: 'list', items: list });
+      blocks.push({ type: listOrdered ? 'ordered' : 'list', items: list });
       list = null;
     }
   }
@@ -81,10 +82,15 @@ function MarkdownText({ text }) {
     }
 
     const listItem = trimmed.match(/^[-*+]\s+(.*)$/);
-    if (listItem) {
+    const orderedItem = trimmed.match(/^\d+[.)]\s+(.*)$/);
+    const itemText = listItem?.[1] ?? orderedItem?.[1];
+    if (itemText) {
       flushParagraph();
-      if (!list) list = [];
-      list.push(listItem[1]);
+      if (!list) {
+        list = [];
+        listOrdered = Boolean(orderedItem);
+      }
+      list.push(itemText);
       return;
     }
 
@@ -107,15 +113,16 @@ function MarkdownText({ text }) {
           );
         }
         if (block.type === 'divider') return <hr key={index} />;
-        if (block.type === 'list') {
+        if (block.type === 'list' || block.type === 'ordered') {
+          const Tag = block.type === 'ordered' ? 'ol' : 'ul';
           return (
-            <ul key={index}>
+            <Tag key={index}>
               {block.items.map((item, itemIndex) => (
                 <li key={itemIndex}>
                   <InlineText text={item} />
                 </li>
               ))}
-            </ul>
+            </Tag>
           );
         }
         return (

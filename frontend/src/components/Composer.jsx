@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import lottie from 'lottie-web';
-import { Plus, Sparkles, Mic, ArrowUp, Square, FileText, X as XIcon } from 'lucide-react';
+import { Plus, Mic, ArrowUp, Square, FileText, ChevronDown, Check, BookOpen, X as XIcon } from 'lucide-react';
 import waveformAnimation from '../assets/waveform.json';
+import modelIcon from '../assets/model-icon.png';
 
 const TEXT_EXTENSIONS = new Set([
   'txt', 'md', 'markdown', 'json', 'csv', 'tsv', 'log', 'xml', 'yml', 'yaml',
@@ -10,7 +11,6 @@ const TEXT_EXTENSIONS = new Set([
 ]);
 const MAX_TEXT_SIZE = 1024 * 1024;
 const CONTEXT_LIMIT = 128000;
-const SKILL_OPTIONS = ['财务管理', '法律咨询', '健康管理', '命理测算', '健身指导'];
 
 function estimateTokens(messages) {
   const text = messages.map((message) => message.content || '').join('\n');
@@ -22,17 +22,18 @@ function formatTokens(count) {
   return count >= 1000 ? `${(count / 1000).toFixed(1)}K` : String(count);
 }
 
-export default function Composer({ onSend, onStop, pending, placeholder, variant = 'docked', messages = [], modelName = '', modelOnline = false }) {
+export default function Composer({ onSend, onStop, pending, placeholder, variant = 'docked', messages = [], models = [], model = '', onModelChange = () => {}, modelName = '', modelOnline = false, knowledgeLabel = '', headerChips = [], showAttach = true, style }) {
   const [value, setValue] = useState('');
-  const [activeTools, setActiveTools] = useState({});
   const [attachments, setAttachments] = useState([]);
   const [contextOpen, setContextOpen] = useState(false);
-  const [selectedSkill, setSelectedSkill] = useState('');
+  const [autoOpen, setAutoOpen] = useState(false);
+  const [autoEnabled, setAutoEnabled] = useState(false);
   const [recording, setRecording] = useState(false);
   const textareaRef = useRef(null);
   const fileInputRef = useRef(null);
   const composingRef = useRef(false);
   const contextRef = useRef(null);
+  const autoRef = useRef(null);
 
   const inputTokens = estimateTokens(messages.filter((message) => message.role === 'user'));
   const outputTokens = estimateTokens(messages.filter((message) => message.role === 'assistant'));
@@ -52,10 +53,23 @@ export default function Composer({ onSend, onStop, pending, placeholder, variant
     return () => document.removeEventListener('mousedown', handleOutsideClick);
   }, [contextOpen]);
 
-  function handleSelectSkill(option) {
-    setSelectedSkill(option);
-    setActiveTools((prev) => ({ ...prev, skill: true }));
-  }
+  useEffect(() => {
+    if (!autoOpen) return undefined;
+    function handleOutsideClick(event) {
+      if (autoRef.current && !autoRef.current.contains(event.target)) {
+        setAutoOpen(false);
+      }
+    }
+    function handleEscape(event) {
+      if (event.key === 'Escape') setAutoOpen(false);
+    }
+    document.addEventListener('mousedown', handleOutsideClick);
+    document.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick);
+      document.removeEventListener('keydown', handleEscape);
+    };
+  }, [autoOpen]);
 
   async function handleFiles(event) {
     const picked = Array.from(event.target.files || []);
@@ -122,7 +136,7 @@ export default function Composer({ onSend, onStop, pending, placeholder, variant
   }
 
   return (
-    <div className={`composer composer-${variant}`}>
+    <div className={`composer composer-${variant}`} style={style}>
       <input
         ref={fileInputRef}
         type="file"
@@ -150,6 +164,35 @@ export default function Composer({ onSend, onStop, pending, placeholder, variant
         </div>
       )}
 
+      {headerChips.length > 0 && (
+        <div className="composer-attachments">
+          {headerChips.map((chip, index) => (
+            <span className="attachment-chip" key={`${chip.name}-${index}`}>
+              {chip.icon ? (
+                <img
+                  src={chip.icon}
+                  alt=""
+                  style={{ width: 16, height: 16, flexShrink: 0 }}
+                />
+              ) : (
+                <FileIcon />
+              )}
+              <span className="attachment-name">{chip.name}</span>
+              {chip.onRemove && (
+                <button
+                  type="button"
+                  className="attachment-remove"
+                  aria-label={`移除 ${chip.name}`}
+                  onClick={chip.onRemove}
+                >
+                  <CloseIcon />
+                </button>
+              )}
+            </span>
+          ))}
+        </div>
+      )}
+
       <textarea
         ref={textareaRef}
         className="composer-input"
@@ -169,45 +212,102 @@ export default function Composer({ onSend, onStop, pending, placeholder, variant
 
       <div className="composer-toolbar">
         <div className="composer-tools">
-          <button
-            type="button"
-            className="tool-square"
-            aria-label="添加文件"
-            title="上传本地文件"
-            onClick={() => fileInputRef.current?.click()}
-          >
-            <PlusIcon />
-          </button>
-          <div className="skill-menu-wrap">
+          {knowledgeLabel && (
+            <button type="button" className="tool-chip" aria-label={knowledgeLabel}>
+              <BookOpen size={14} strokeWidth={2} />
+              <span>{knowledgeLabel}</span>
+            </button>
+          )}
+          {showAttach && (
             <button
               type="button"
-              className={`tool-chip ${activeTools.skill ? 'active' : ''}`}
-              aria-pressed={Boolean(activeTools.skill)}
-              onClick={() => {
-                if (activeTools.skill) {
-                  setSelectedSkill('');
-                }
-                setActiveTools((prev) => ({ ...prev, skill: !prev.skill }));
-              }}
+              className="tool-square"
+              aria-label="添加文件"
+              title="上传本地文件"
+              onClick={() => fileInputRef.current?.click()}
             >
-              <span className="chip-icon">
-                <SkillIcon />
-              </span>
-              <span>{selectedSkill || '技能'}</span>
+              <PlusIcon />
             </button>
-            <div className="skill-menu" role="menu">
-              {SKILL_OPTIONS.map((option) => (
-                <button
-                  key={option}
-                  type="button"
-                  className={`skill-menu-item ${selectedSkill === option ? 'selected' : ''}`}
-                  role="menuitem"
-                  onClick={() => handleSelectSkill(option)}
-                >
-                  {option}
-                </button>
-              ))}
-            </div>
+          )}
+          <div className="auto-menu-wrap" ref={autoRef}>
+            <button
+              type="button"
+              className={`tool-chip auto-chip ${autoOpen ? 'active' : ''}`}
+              aria-label={autoEnabled || !model ? 'Auto' : model}
+              aria-haspopup="menu"
+              aria-expanded={autoOpen}
+              onClick={() => setAutoOpen((prev) => !prev)}
+            >
+              <span>{autoEnabled || !model ? 'Auto' : model}</span>
+              <ChevronDown size={14} strokeWidth={2} />
+            </button>
+
+            {autoOpen && (
+              <div
+                className={`auto-menu ${autoEnabled ? 'auto-menu-compact' : ''}`}
+                role="menu"
+              >
+                <div className="auto-menu-head">
+                  <span className="auto-menu-brand">
+                    <img className="auto-menu-logo" src="/assets/logo.png" alt="" />
+                    <span>GEAK AI</span>
+                  </span>
+                  <button
+                    type="button"
+                    className={`auto-switch ${autoEnabled ? 'on' : ''}`}
+                    role="switch"
+                    aria-checked={autoEnabled}
+                    aria-label="智能选择模型"
+                    onClick={() => setAutoEnabled((prev) => !prev)}
+                  >
+                    <span className="auto-switch-knob" />
+                  </button>
+                </div>
+
+                {autoEnabled ? (
+                  <>
+                    <span className="auto-menu-divider" />
+                    <p className="auto-menu-hint">
+                      GEAK AI 基于效果和速度帮您选择最优模型
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <span className="auto-menu-divider" />
+
+                    <div className="auto-menu-group-title">内置模型</div>
+
+                    <div className="auto-menu-list">
+                      {models.length === 0 ? (
+                        <p className="auto-menu-empty">暂无可用模型</p>
+                      ) : (
+                        models.map((item) => (
+                          <button
+                            key={item}
+                            type="button"
+                            className="auto-menu-item"
+                            role="menuitemradio"
+                            aria-checked={model === item}
+                            onClick={() => {
+                              onModelChange(item);
+                              setAutoOpen(false);
+                            }}
+                          >
+                            <span className="auto-menu-item-main">
+                              <img className="auto-menu-model-icon" src={modelIcon} alt="" />
+                              <span>{item}</span>
+                            </span>
+                            <span className="auto-menu-item-state">
+                              {model === item && <Check size={16} strokeWidth={2} />}
+                            </span>
+                          </button>
+                        ))
+                      )}
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
           </div>
         </div>
 
@@ -252,24 +352,27 @@ export default function Composer({ onSend, onStop, pending, placeholder, variant
               </div>
             </div>
           </div>
-          <button
-            type="button"
-            className={`mic-button ${recording ? 'recording' : ''}`}
-            aria-label={recording ? '停止录音' : '语音输入'}
-            onClick={() => setRecording((prev) => !prev)}
-          >
-            {recording ? <WaveformIcon /> : <MicIcon />}
-          </button>
-          <button
-            type="button"
-            className={`send-button ${pending ? 'send-button-stop' : ''}`}
-            onClick={pending ? onStop : submit}
-            disabled={!pending && !value.trim() && attachments.length === 0}
-            aria-label={pending ? '停止生成' : '发送消息'}
-            title={pending ? '停止生成' : '发送'}
-          >
-            {pending ? <StopIcon /> : <SendIcon />}
-          </button>
+          {pending || value.trim() || attachments.length > 0 ? (
+            <button
+              type="button"
+              className={`send-button ${pending ? 'send-button-stop' : ''}`}
+              onClick={pending ? onStop : submit}
+              disabled={!pending && !value.trim() && attachments.length === 0}
+              aria-label={pending ? '停止生成' : '发送消息'}
+              title={pending ? '停止生成' : '发送'}
+            >
+              {pending ? <StopIcon /> : <SendIcon />}
+            </button>
+          ) : (
+            <button
+              type="button"
+              className={`mic-button ${recording ? 'recording' : ''}`}
+              aria-label={recording ? '停止录音' : '语音输入'}
+              onClick={() => setRecording((prev) => !prev)}
+            >
+              {recording ? <WaveformIcon /> : <MicIcon />}
+            </button>
+          )}
         </div>
       </div>
     </div>
@@ -278,10 +381,6 @@ export default function Composer({ onSend, onStop, pending, placeholder, variant
 
 function PlusIcon() {
   return <Plus size={14} strokeWidth={1.8} />;
-}
-
-function SkillIcon() {
-  return <Sparkles size={14} strokeWidth={1.6} />;
 }
 
 function ContextRing({ percent }) {
