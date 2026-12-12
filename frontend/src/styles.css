@@ -1237,29 +1237,22 @@ button:disabled {
 /* ---------- Composer ---------- */
 
 .composer {
-  --composer-bg: #27272a;
-  --composer-ink: #f5f5f5;
-  --composer-menu: #323236;
-  --composer-muted: rgba(245, 245, 245, 0.55);
-  --composer-hover: rgba(245, 245, 245, 0.08);
-  position: relative;
   display: flex;
   flex-direction: column;
   width: 100%;
-  padding: 12px;
-  border: 0;
-  border-radius: 16px;
-  background: var(--composer-bg);
-  color: var(--composer-ink);
-  font-family: inherit;
-  font-size: 14px;
-  line-height: 22px;
-  transition: background-color 0.2s ease;
+  padding: 13px 12px 12px;
+  border: 1.2px solid var(--border);
+  border-radius: var(--radius-12);
+  background: var(--surface);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
-.composer-welcome,
-.composer-docked {
-  min-height: 0;
+.composer:focus-within {
+  border-color: #c9cbe0;
+}
+
+.composer-welcome {
+  min-height: 127px;
 }
 
 .composer-file-input {
@@ -1270,27 +1263,25 @@ button:disabled {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-bottom: 8px;
-  padding: 0;
+  padding: 0 2px 8px;
 }
 
 .attachment-chip {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   max-width: 220px;
   height: 26px;
   padding: 0 4px 0 8px;
-  border-radius: 8px;
-  background: var(--composer-hover);
-  color: var(--composer-ink);
-  font-size: 12px;
-  animation: auto-menu-in 0.2s cubic-bezier(0.23, 1, 0.32, 1) both;
+  border-radius: var(--radius-7);
+  background: var(--color-surface-muted);
+  color: var(--text-body);
+  font-size: var(--font-size-12);
 }
 
 .attachment-chip svg {
   flex-shrink: 0;
-  color: var(--composer-muted);
+  color: var(--text-tertiary);
 }
 
 .attachment-name {
@@ -1305,48 +1296,47 @@ button:disabled {
   width: 18px;
   height: 18px;
   flex-shrink: 0;
-  padding: 0;
   border: none;
-  border-radius: 5px;
+  border-radius: var(--radius-5);
   background: transparent;
-  color: var(--composer-ink);
-  opacity: 0.6;
-  cursor: pointer;
-  transition: background 0.12s ease, opacity 0.12s ease;
+  color: var(--text-tertiary);
+  transition: background 0.15s ease, color 0.15s ease;
 }
 
 .attachment-remove:hover {
-  background: rgba(245, 245, 245, 0.1);
-  opacity: 1;
+  background: rgba(16, 24, 40, 0.08);
+  color: var(--text);
+}
+
+.composer-docked {
+  min-height: 112px;
 }
 
 .composer-input {
-  display: block;
   flex: 1;
   width: 100%;
-  min-height: 22px;
-  max-height: 110px;
-  padding: 0;
+  min-height: 52px;
+  max-height: 160px;
+  padding: 0 4px;
   border: none;
   outline: none;
   resize: none;
   background: transparent;
-  color: var(--composer-ink);
   font-family: inherit;
-  font-size: 14px;
-  line-height: 22px;
-  overflow-wrap: anywhere;
+  font-size: var(--font-size-16);
+  line-height: var(--line-height-24);
+  color: var(--text);
 }
 
 .composer-input::placeholder {
-  color: rgba(245, 245, 245, 0.45);
+  color: var(--placeholder);
 }
 
 .composer-toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 4px;
+  gap: 8px;
   height: 28px;
   flex-shrink: 0;
   margin-top: 8px;
@@ -1355,7 +1345,7 @@ button:disabled {
 .composer-tools {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 8px;
   min-width: 0;
 }
 
@@ -1365,47 +1355,50 @@ button:disabled {
   width: 28px;
   height: 28px;
   flex-shrink: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: rgba(245, 245, 245, 0.6);
-  cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease, transform 0.16s cubic-bezier(0.23, 1, 0.32, 1);
+  border: 0.5px solid var(--border-control);
+  border-radius: var(--radius-8);
+  background: var(--surface);
+  color: var(--text-body);
+  transition: background 0.15s ease;
 }
 
 .tool-square:hover {
-  background: var(--composer-hover);
-  color: var(--composer-ink);
-}
-
-.tool-square:active {
-  transform: scale(0.94);
+  background: #f7f7fa;
 }
 
 .tool-chip {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
   height: 28px;
-  padding: 0 8px;
+  padding: 0 12px 0 10px;
   flex-shrink: 0;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: rgba(245, 245, 245, 0.7);
-  font-size: 12px;
-  line-height: 22px;
+  border: 0.5px solid var(--border-control);
+  border-radius: var(--radius-8);
+  background: var(--color-surface);
+  color: var(--color-text-strong);
+  font-size: var(--font-size-12);
+  line-height: var(--line-height-16);
   font-weight: 500;
-  cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
-.tool-chip:hover,
-.tool-chip.active,
+.tool-chip:first-of-type {
+  color: var(--color-text-strong);
+}
+
+.tool-chip:hover {
+  background: var(--color-surface-muted);
+}
+
+.tool-chip.active {
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+  border-color: var(--color-primary-border);
+}
+
 .tool-chip.active:hover {
-  background: var(--composer-hover);
-  color: var(--composer-ink);
+  background: var(--color-primary-soft-strong);
 }
 
 .tool-chip svg {
@@ -1413,15 +1406,28 @@ button:disabled {
 }
 
 .auto-chip {
-  gap: 4px;
-  padding: 0 8px;
+  gap: 3px;
+  padding: 0 10px 0 12px;
   background: transparent;
-  color: rgba(245, 245, 245, 0.7);
+  color: var(--color-ink-900);
 }
 
-.auto-chip svg,
+.auto-chip svg {
+  color: var(--color-neutral-900);
+}
+
+.auto-chip.active {
+  background: var(--color-primary-soft);
+  border-color: var(--color-primary-border);
+  color: var(--color-primary);
+}
+
+.auto-chip.active:hover {
+  background: var(--color-primary-soft-strong);
+}
+
 .auto-chip.active svg {
-  color: inherit;
+  color: var(--color-primary);
 }
 
 .auto-menu-wrap {
@@ -1434,15 +1440,13 @@ button:disabled {
   left: 0;
   bottom: calc(100% + 8px);
   width: 339px;
-  padding: 4px;
-  border: 0;
-  border-radius: 12px;
-  background: var(--composer-menu);
-  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.35), 0 1px 2px rgba(0, 0, 0, 0.08);
+  border: 1px solid #e8e8e8;
+  border-radius: 13px;
+  background: var(--color-surface);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
   overflow: hidden;
   z-index: 40;
-  transform-origin: bottom left;
-  animation: auto-menu-in 0.18s cubic-bezier(0.23, 1, 0.32, 1) both;
+  animation: auto-menu-in 0.15s ease both;
 }
 
 @keyframes auto-menu-in {
@@ -1464,7 +1468,7 @@ button:disabled {
   padding: 16px;
   border: none;
   border-radius: 12px;
-  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.35), 0 1px 2px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 2px 16px -4px rgba(24, 24, 26, 0.05);
 }
 
 .auto-menu-compact .auto-menu-head {
@@ -1480,14 +1484,14 @@ button:disabled {
 
 .auto-menu-compact .auto-menu-divider {
   margin: 0;
-  background: rgba(245, 245, 245, 0.08);
+  background: #f4f4f7;
 }
 
 .auto-menu-hint {
   margin: 0;
   font-size: 12px;
   line-height: 16px;
-  color: var(--composer-muted);
+  color: #a4a3aa;
 }
 
 .auto-menu-head {
@@ -1505,7 +1509,7 @@ button:disabled {
   font-size: 13.5px;
   line-height: 18.9px;
   font-weight: 600;
-  color: var(--composer-ink);
+  color: #1f2329;
 }
 
 .auto-menu-logo {
@@ -1522,7 +1526,7 @@ button:disabled {
   padding: 0;
   border: none;
   border-radius: 11px;
-  background: rgba(245, 245, 245, 0.14);
+  background: #e6e6eb;
   cursor: pointer;
   transition: background 0.15s ease;
 }
@@ -1534,16 +1538,15 @@ button:disabled {
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: var(--composer-ink);
-  transition: transform 0.15s ease, background 0.15s ease;
+  background: var(--color-white);
+  transition: transform 0.15s ease;
 }
 
 .auto-switch.on {
-  background: var(--composer-ink);
+  background: var(--color-primary);
 }
 
 .auto-switch.on .auto-switch-knob {
-  background: var(--composer-bg);
   transform: translateX(16px);
 }
 
@@ -1551,7 +1554,7 @@ button:disabled {
   display: block;
   height: 1px;
   margin: 0 1px;
-  background: rgba(245, 245, 245, 0.08);
+  background: #efefef;
 }
 
 .auto-menu-group-title {
@@ -1561,7 +1564,7 @@ button:disabled {
   padding: 6px 16px;
   font-size: 12px;
   line-height: 17px;
-  color: var(--composer-muted);
+  color: #747474;
 }
 
 .auto-menu-list {
@@ -1586,7 +1589,7 @@ button:disabled {
 }
 
 .auto-menu-item:hover {
-  background: var(--composer-hover);
+  background: var(--color-neutral-25);
 }
 
 .auto-menu-item-main {
@@ -1596,7 +1599,7 @@ button:disabled {
   min-width: 0;
   font-size: 12px;
   line-height: 16px;
-  color: var(--composer-ink);
+  color: #202020;
 }
 
 .auto-menu-empty {
@@ -1604,7 +1607,7 @@ button:disabled {
   padding: 12px 0;
   font-size: 12px;
   line-height: 16px;
-  color: var(--composer-muted);
+  color: #a4a3aa;
   text-align: center;
 }
 
@@ -1619,7 +1622,7 @@ button:disabled {
   align-items: center;
   justify-content: flex-end;
   width: 59px;
-  color: var(--composer-ink);
+  color: var(--color-success-strong);
 }
 
 .auto-menu-add {
@@ -1654,7 +1657,7 @@ button:disabled {
 .composer-actions {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 8px;
   flex-shrink: 0;
 }
 
@@ -1668,37 +1671,27 @@ button:disabled {
   place-items: center;
   width: 28px;
   height: 28px;
-  padding: 0;
   border: none;
-  border-radius: 8px;
+  border-radius: var(--radius-full);
   background: transparent;
-  color: var(--composer-ink);
   cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
+  transition: background 0.15s ease;
 }
 
 .context-progress-button:hover {
-  background: var(--composer-hover);
-}
-
-.context-progress-button circle:first-child {
-  stroke: rgba(245, 245, 245, 0.14);
-}
-
-.context-progress-button circle:last-child {
-  stroke: var(--composer-ink);
+  border-radius: var(--radius-8);
+  background: var(--color-surface-muted);
 }
 
 .context-popover {
   position: absolute;
   right: 0;
-  bottom: calc(100% + 8px);
+  bottom: calc(100% + 4px);
   width: 322px;
   padding: 16px;
-  border-radius: 12px;
-  background: var(--composer-menu);
-  color: var(--composer-ink);
-  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.35), 0 1px 2px rgba(0, 0, 0, 0.08);
+  border-radius: var(--radius-12);
+  background: var(--color-surface);
+  box-shadow: 0 2px 16px -4px rgba(24, 24, 26, 0.05);
   opacity: 0;
   pointer-events: none;
   transform: translateY(4px);
@@ -1721,7 +1714,7 @@ button:disabled {
   margin-bottom: 10px;
   font-size: var(--font-size-14);
   line-height: var(--line-height-16-8);
-  color: var(--composer-ink);
+  color: var(--color-text-strong);
 }
 
 .context-popover-usage {
@@ -1737,7 +1730,7 @@ button:disabled {
   align-items: center;
   gap: 16px;
   padding-top: 12px;
-  border-top: 1px solid var(--composer-hover);
+  border-top: 1px solid var(--color-surface-muted);
 }
 
 .context-progress.open .context-popover-detail {
@@ -1758,7 +1751,7 @@ button:disabled {
   gap: 4px;
   font-size: var(--font-size-14);
   line-height: var(--line-height-16);
-  color: var(--composer-ink);
+  color: var(--color-text-strong);
   white-space: nowrap;
   overflow: hidden;
 }
@@ -1767,30 +1760,30 @@ button:disabled {
   flex-shrink: 0;
   padding: 3px 4px;
   border-radius: var(--radius-2);
-  background: var(--composer-hover);
-  border: 1px solid rgba(245, 245, 245, 0.14);
+  background: var(--color-primary-soft);
+  border: 1px solid var(--color-primary-soft-strong);
   font-size: var(--font-size-10);
   line-height: var(--line-height-14);
-  color: var(--composer-ink);
+  color: var(--color-primary);
 }
 
 .context-popover-badge.offline {
-  background: var(--composer-hover);
-  border-color: rgba(245, 245, 245, 0.14);
-  color: var(--composer-muted);
+  background: var(--color-surface-muted);
+  border-color: var(--color-border);
+  color: var(--color-icon-muted);
 }
 
 .context-popover-stats {
   font-size: var(--font-size-14);
   line-height: var(--line-height-16);
-  color: var(--composer-ink);
+  color: var(--color-text-strong);
 }
 
 .context-popover-divider {
   width: 1px;
   height: 54px;
   flex-shrink: 0;
-  background: var(--composer-hover);
+  background: var(--color-surface-muted);
 }
 
 .context-popover-total {
@@ -1803,20 +1796,20 @@ button:disabled {
 .context-popover-total-label {
   font-size: var(--font-size-14);
   line-height: var(--line-height-16);
-  color: var(--composer-muted);
+  color: var(--color-icon-muted);
 }
 
 .context-popover-total-value {
   font-size: var(--font-size-28);
   font-weight: 700;
   line-height: var(--line-height-33-6);
-  color: var(--composer-ink);
+  color: var(--color-primary);
 }
 
 .context-popover-bar {
   height: 8px;
   border-radius: var(--radius-4);
-  background: var(--composer-hover);
+  background: var(--color-surface-muted);
   overflow: hidden;
 }
 
@@ -1824,7 +1817,7 @@ button:disabled {
   display: block;
   height: 100%;
   border-radius: var(--radius-4);
-  background: var(--composer-ink);
+  background: var(--color-primary);
   transition: width 0.2s ease;
 }
 
@@ -1894,28 +1887,22 @@ button:disabled {
   place-items: center;
   width: 28px;
   height: 28px;
-  padding: 0;
   border: none;
-  border-radius: 8px;
+  border-radius: var(--radius-8);
   background: transparent;
-  color: rgba(245, 245, 245, 0.6);
-  cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease, transform 0.16s cubic-bezier(0.23, 1, 0.32, 1);
+  color: #181819;
+  transition: color 0.15s ease;
 }
 
 .mic-button:hover {
-  background: var(--composer-hover);
-  color: var(--composer-ink);
-}
-
-.mic-button:active {
-  transform: scale(0.94);
+  background: var(--color-surface-muted);
+  color: #181819;
 }
 
 .mic-button.recording,
 .mic-button.recording:hover {
-  background: var(--composer-hover);
-  color: var(--composer-ink);
+  background: var(--color-primary);
+  color: var(--color-surface);
 }
 
 .waveform-lottie {
@@ -1929,22 +1916,20 @@ button:disabled {
   flex-shrink: 0;
   display: grid;
   place-items: center;
-  padding: 0;
   border: none;
-  border-radius: 8px;
-  background: var(--composer-ink);
-  color: var(--composer-bg);
-  cursor: pointer;
-  transition: background 0.2s ease, color 0.2s ease, transform 0.16s cubic-bezier(0.23, 1, 0.32, 1);
+  border-radius: var(--radius-8);
+  background: var(--color-primary);
+  color: var(--color-surface);
+  transition: background 0.15s ease, transform 0.15s ease;
 }
 
 .send-button:hover:not(:disabled) {
-  background: #ffffff;
+  background: var(--color-primary-hover);
 }
 
 .send-button-stop,
 .send-button-stop:hover:not(:disabled) {
-  background: var(--composer-ink);
+  background: var(--color-icon-disabled);
 }
 
 .send-button:active:not(:disabled) {
@@ -1952,9 +1937,8 @@ button:disabled {
 }
 
 .send-button:disabled {
-  background: #3b3b3f;
-  color: rgba(245, 245, 245, 0.35);
-  cursor: default;
+  background: var(--disabled);
+  color: var(--color-surface);
 }
 
 .composer-dock {
