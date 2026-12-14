@@ -1,5 +1,8 @@
+import { useEffect, useState } from 'react';
 import {
   PanelLeft,
+  PanelLeftClose,
+  PanelLeftOpen,
   MessageSquarePlus,
   ChevronRight,
   Trash2,
@@ -28,13 +31,48 @@ export default function Sidebar({
     .filter((item) => !item.assistant)
     .sort((a, b) => b.updatedAt - a.updatedAt);
 
+  const [collapsed, setCollapsed] = useState(
+    () => localStorage.getItem('geak-sidebar-collapsed') === '1',
+  );
+  const [isNarrow, setIsNarrow] = useState(
+    () => window.matchMedia('(max-width: 900px)').matches,
+  );
+
+  useEffect(() => {
+    const query = window.matchMedia('(max-width: 900px)');
+    const handle = (event) => setIsNarrow(event.matches);
+    query.addEventListener('change', handle);
+    return () => query.removeEventListener('change', handle);
+  }, []);
+
+  useEffect(() => {
+    localStorage.setItem('geak-sidebar-collapsed', collapsed ? '1' : '0');
+  }, [collapsed]);
+
+  const isCollapsed = collapsed && !isNarrow;
+
   return (
-    <aside className={`sidebar ${open ? 'sidebar-open' : ''}`}>
+    <aside
+      className={`sidebar ${open ? 'sidebar-open' : ''} ${isCollapsed ? 'sidebar-collapsed' : ''}`}
+    >
       <div className="sidebar-brand">
         <div className="brand">
           <img className="brand-logo" src="/assets/logo.png" alt="GEAK AI" />
           <span className="brand-name">GEAK AI</span>
         </div>
+        <button
+          type="button"
+          className="icon-button sidebar-toggle"
+          aria-label={collapsed ? '展开侧边栏' : '折叠侧边栏'}
+          title={collapsed ? '展开侧边栏' : '折叠侧边栏'}
+          onClick={() => setCollapsed((prev) => !prev)}
+        >
+          {isCollapsed ? (
+            <PanelLeftOpen size={16} strokeWidth={1.7} />
+          ) : (
+            <PanelLeftClose size={16} strokeWidth={1.7} />
+          )}
+        </button>
         <button
           type="button"
           className="icon-button sidebar-close"
