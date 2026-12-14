@@ -1,5 +1,7 @@
 import {
   PanelLeft,
+  PanelLeftClose,
+  PanelLeftOpen,
   MessageSquarePlus,
   ChevronRight,
   Trash2,
@@ -11,6 +13,7 @@ import knowledgeIcon from '../assets/nav-knowledge.png';
 
 export default function Sidebar({
   open,
+  collapsed,
   conversations,
   activeId,
   page,
@@ -22,6 +25,7 @@ export default function Sidebar({
   onOpenKnowledge,
   onOpenSettings,
   onClose,
+  onToggleCollapse,
 }) {
   const items = [...conversations]
     .filter((item) => !item.assistant)
@@ -34,6 +38,18 @@ export default function Sidebar({
           <img className="brand-logo" src="/assets/logo.png" alt="GEAK AI" />
           <span className="brand-name">GEAK AI</span>
         </div>
+        <button
+          type="button"
+          className="icon-button sidebar-toggle"
+          aria-label={collapsed ? '展开侧边栏' : '收起侧边栏'}
+          onClick={onToggleCollapse}
+        >
+          {collapsed ? (
+            <PanelLeftOpen size={15} strokeWidth={1.6} />
+          ) : (
+            <PanelLeftClose size={15} strokeWidth={1.6} />
+          )}
+        </button>
         <button
           type="button"
           className="icon-button sidebar-close"

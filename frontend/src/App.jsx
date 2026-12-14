@@ -73,6 +73,7 @@ export default function App() {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [draftAssistant, setDraftAssistant] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [clearGroupTarget, setClearGroupTarget] = useState(null);
@@ -324,9 +325,10 @@ export default function App() {
   const isEmpty = messages.length === 0;
 
   return (
-    <div className="app">
+    <div className={`app ${sidebarCollapsed ? 'sidebar-collapsed' : ''}`}>
       <Sidebar
         open={sidebarOpen}
+        collapsed={sidebarCollapsed}
         conversations={conversations}
         activeId={activeId}
         page={page}
@@ -347,6 +349,7 @@ export default function App() {
           setSidebarOpen(false);
         }}
         onClose={() => setSidebarOpen(false)}
+        onToggleCollapse={() => setSidebarCollapsed((prev) => !prev)}
       />
 
       {sidebarOpen && (
