@@ -99,7 +99,7 @@ export default function FilePreviewDrawer({
         )}
       </div>
 
-      <DrawerFooter fullscreen={fullscreen} />
+      {!file.preview && <DrawerFooter fullscreen={fullscreen} />}
     </div>
   );
 }
