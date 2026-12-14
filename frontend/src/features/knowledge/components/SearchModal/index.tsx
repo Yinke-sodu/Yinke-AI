@@ -6,7 +6,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { FolderOpen, Search } from "lucide-react";
+import { Search } from "lucide-react";
 
 export interface SearchResult {
   key: string;
@@ -15,7 +15,6 @@ export interface SearchResult {
   icon: string;
   thumbnail?: string;
   onOpen: () => void;
-  onOpenFolder: () => void;
 }
 
 export default function SearchModal({
@@ -37,7 +36,6 @@ export default function SearchModal({
     left: number;
   } | null>(null);
   const [thumbHeight, setThumbHeight] = useState(0);
-  const [tip, setTip] = useState<{ left: number; top: number } | null>(null);
   const thumbRef = useRef<HTMLDivElement>(null);
 
   // 缩略图高度随图片比例自适应，再据此调整悬浮位置
@@ -246,7 +244,6 @@ export default function SearchModal({
                 onMouseLeave={() => {
                   setHovered(null);
                   setThumb(null);
-                  setTip(null);
                 }}
                 style={{
                   height: 60,
@@ -315,45 +312,6 @@ export default function SearchModal({
                     </span>
                   </div>
                 </div>
-
-                <button
-                  type="button"
-                  aria-label={`打开所在目录 ${item.name}`}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    item.onOpenFolder();
-                  }}
-                  onMouseEnter={(e) => {
-                    const rect = e.currentTarget.getBoundingClientRect();
-                    setTip({
-                      left: Math.max(
-                        50,
-                        Math.min(
-                          rect.left + rect.width / 2,
-                          window.innerWidth - 50,
-                        ),
-                      ),
-                      top: rect.top - 31,
-                    });
-                  }}
-                  onMouseLeave={() => setTip(null)}
-                  style={{
-                    width: 32,
-                    height: 32,
-                    padding: 0,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    background: "var(--bg-card)",
-                    border: "none",
-                    borderRadius: 8,
-                    cursor: "pointer",
-                    flexShrink: 0,
-                    visibility: hovered === item.key ? "visible" : "hidden",
-                  }}
-                >
-                  <FolderOpen size={14} strokeWidth={2} color="var(--text-primary-2)" />
-                </button>
               </div>
             ))
           )}
@@ -390,30 +348,6 @@ export default function SearchModal({
               display: "block",
             }}
           />
-        </div>
-      )}
-      {tip && (
-        <div
-          style={{
-            position: "fixed",
-            left: tip.left,
-            top: tip.top,
-            transform: "translateX(-50%)",
-            padding: "4px 6px",
-            background: "#000000",
-            borderRadius: 4,
-            backdropFilter: "blur(12px)",
-            WebkitBackdropFilter: "blur(12px)",
-            color: "var(--bg-card)",
-            fontSize: 12,
-            lineHeight: "16.8px",
-            fontWeight: 400,
-            whiteSpace: "nowrap",
-            zIndex: 70,
-            pointerEvents: "none",
-          }}
-        >
-          跳转到文件夹
         </div>
       )}
     </div>

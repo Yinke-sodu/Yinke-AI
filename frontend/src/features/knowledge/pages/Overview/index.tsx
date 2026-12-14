@@ -192,10 +192,6 @@ export default function OverviewPage() {
             markRecent(key);
             openAt();
           },
-          onOpenFolder: () => {
-            markRecent(key);
-            openAt();
-          },
         });
       });
     };
