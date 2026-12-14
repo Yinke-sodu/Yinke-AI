@@ -12,6 +12,7 @@ import { streamChat } from './lib/streamChat';
 import KnowledgeOverviewPage from './features/knowledge/pages/Overview';
 import KnowledgeChatPage from './features/knowledge/pages/Chat';
 import KnowledgeModelConfigPage from './features/knowledge/pages/ModelConfig';
+import SchedulePage from './features/schedule/pages/Schedule';
 
 const STORAGE_KEY = 'local-ai-chat:conversations';
 const DEFAULT_MODEL = 'qwen3.5:4b';
@@ -67,7 +68,9 @@ export default function App() {
       ? 'assistant'
       : location.pathname === '/settings'
         ? 'settings'
-        : 'chat';
+        : location.pathname === '/schedule'
+          ? 'schedule'
+          : 'chat';
   const [conversations, setConversations] = useState(loadConversations);
   const [activeId, setActiveId] = useState(null);
   const [pending, setPending] = useState(false);
@@ -79,6 +82,7 @@ export default function App() {
   const [health, setHealth] = useState({ status: 'checking', model: DEFAULT_MODEL, modelReady: true });
   const [model, setModel] = useState('');
   const [toastVisible, setToastVisible] = useState(false);
+  const [newTaskSignal, setNewTaskSignal] = useState(0);
   const lastFailedMessage = useRef('');
   const abortRef = useRef(null);
   const toastTimerRef = useRef(null);
@@ -321,6 +325,11 @@ export default function App() {
     if (lastFailedMessage.current) sendMessage(lastFailedMessage.current);
   }
 
+  async function handleAskFromSchedule(text) {
+    navigate('/');
+    await sendMessage(text);
+  }
+
   const isEmpty = messages.length === 0;
 
   return (
@@ -340,6 +349,10 @@ export default function App() {
         }}
         onOpenKnowledge={() => {
           navigate('/knowledge');
+          setSidebarOpen(false);
+        }}
+        onOpenSchedule={() => {
+          navigate('/schedule');
           setSidebarOpen(false);
         }}
         onOpenSettings={() => {
@@ -407,9 +420,19 @@ export default function App() {
           <div className="topbar-spacer" />
 
           <div className="topbar-actions">
-            <button type="button" className="icon-button bell-button" aria-label="通知">
-              <BellIcon />
-            </button>
+            {page === 'schedule' ? (
+              <button
+                type="button"
+                className="schedule-new-button"
+                onClick={() => setNewTaskSignal((prev) => prev + 1)}
+              >
+                新建
+              </button>
+            ) : (
+              <button type="button" className="icon-button bell-button" aria-label="通知">
+                <BellIcon />
+              </button>
+            )}
           </div>
         </header>
         )}
@@ -436,6 +459,19 @@ export default function App() {
               <KnowledgeOverviewPage />
             )}
           </div>
+        ) : page === 'schedule' ? (
+          <SchedulePage
+            newTaskSignal={newTaskSignal}
+            onAsk={handleAskFromSchedule}
+            onExit={() => navigate('/')}
+            composerProps={{
+              models: health.installedModels || [],
+              model,
+              onModelChange: setModel,
+              modelName: model || health.model,
+              modelOnline: health.status === 'online' && health.modelReady,
+            }}
+          />
         ) : (
           <>
             <div className="chat-scroll">

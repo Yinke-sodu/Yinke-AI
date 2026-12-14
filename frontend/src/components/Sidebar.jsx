@@ -20,6 +20,7 @@ export default function Sidebar({
   onClearGroup,
   onOpenAssistant,
   onOpenKnowledge,
+  onOpenSchedule,
   onOpenSettings,
   onClose,
 }) {
@@ -61,7 +62,11 @@ export default function Sidebar({
           <span>个人助手</span>
           <ChevronRight size={15} strokeWidth={1.5} />
         </button>
-        <button type="button" className="side-nav-item">
+        <button
+          type="button"
+          className={`side-nav-item ${page === 'schedule' ? 'active' : ''}`}
+          onClick={onOpenSchedule}
+        >
           <img className="side-nav-icon" src={scheduleIcon} alt="" />
           <span>定时任务</span>
           <ChevronRight size={15} strokeWidth={1.5} />
