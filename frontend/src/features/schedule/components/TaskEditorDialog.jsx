@@ -1,10 +1,31 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Search, X, ChevronRight } from 'lucide-react';
+import { X, ChevronRight } from 'lucide-react';
 import { FREQUENCY_OPTIONS, REPEAT_OPTIONS } from '../data';
 
+function buildTitle(text) {
+  const cleaned = text
+    .trim()
+    .replace(/^(帮我|帮忙|请|麻烦|我想要|我希望)/, '')
+    .trim();
+  const firstClause = cleaned.split(/[，。；！？,.!?;\n]/)[0].trim();
+  let base = firstClause || cleaned;
+  if (base.length > 14) {
+    const head = base.slice(0, 14);
+    const cut = Math.max(
+      head.lastIndexOf('、'),
+      head.lastIndexOf(' '),
+      head.lastIndexOf('和'),
+      head.lastIndexOf('与'),
+    );
+    base = cut > 4 ? head.slice(0, cut) : head;
+  }
+  return base.replace(/[、，,和与及的地得\s]+$/, '');
+}
+
 export default function TaskEditorDialog({ task, onCancel, onConfirm }) {
-  const [search, setSearch] = useState('');
+  const [title, setTitle] = useState(task.title || '');
+  const [titleEdited, setTitleEdited] = useState(false);
   const [content, setContent] = useState(task.content || '');
   const [repeat, setRepeat] = useState(task.repeat || '每周');
   const [frequency, setFrequency] = useState(task.frequency || '星期五');
@@ -25,7 +46,13 @@ export default function TaskEditorDialog({ task, onCancel, onConfirm }) {
   }
 
   function handleConfirm() {
-    onConfirm({ content: content.trim(), repeat, frequency, time });
+    onConfirm({
+      title: title.trim() || task.title || '新的定时任务',
+      content: content.trim(),
+      repeat,
+      frequency,
+      time,
+    });
   }
 
   const frequencyOptions = FREQUENCY_OPTIONS[repeat] || [];
@@ -52,21 +79,29 @@ export default function TaskEditorDialog({ task, onCancel, onConfirm }) {
         </header>
 
         <div className="schedule-dialog-body">
-          <label className="schedule-search">
-            <Search size={20} strokeWidth={1.5} />
-            <input
-              type="text"
-              value={search}
-              placeholder="搜索文件"
-              onChange={(event) => setSearch(event.target.value)}
-            />
-          </label>
+          <input
+            className="schedule-input"
+            type="text"
+            value={title}
+            placeholder="输入标题"
+            onChange={(event) => {
+              setTitle(event.target.value);
+              setTitleEdited(true);
+            }}
+          />
 
           <textarea
             className="schedule-textarea"
             value={content}
             placeholder="描述这个定时任务要做什么"
-            onChange={(event) => setContent(event.target.value)}
+            onChange={(event) => {
+              const next = event.target.value;
+              setContent(next);
+              if (!titleEdited) {
+                const generated = buildTitle(next);
+                if (generated) setTitle(generated);
+              }
+            }}
           />
 
           <div className="schedule-repeat">

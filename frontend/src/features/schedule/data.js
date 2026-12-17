@@ -72,6 +72,42 @@ export const RECOMMENDATIONS = [
     frequency: '星期日',
     time: '20:00',
   },
+  {
+    id: 'daily-briefing',
+    title: '每日信息速览',
+    desc: '每天早上汇总值得关注的信息，帮你快速进入状态。',
+    content: '帮我汇总今天值得关注的信息，用简洁的要点呈现。',
+    repeat: '每天',
+    frequency: '每天',
+    time: '08:30',
+  },
+  {
+    id: 'reading-notes',
+    title: '每周读书笔记',
+    desc: '整理本周阅读内容，沉淀成可复用的笔记。',
+    content: '帮我整理本周的阅读内容，提炼关键观点并生成笔记。',
+    repeat: '每周',
+    frequency: '星期六',
+    time: '10:00',
+  },
+  {
+    id: 'learning-check',
+    title: '学习进度检查',
+    desc: '检查学习计划完成情况，给出下一步行动建议。',
+    content: '检查我本周的学习计划完成情况，并给出下一步行动建议。',
+    repeat: '每周',
+    frequency: '星期三',
+    time: '21:00',
+  },
+  {
+    id: 'monthly-review',
+    title: '月度目标复盘',
+    desc: '回顾本月目标进展，梳理下个月的重点。',
+    content: '帮我复盘本月目标进展，并梳理下个月的重点。',
+    repeat: '每月',
+    frequency: '最后一天',
+    time: '20:00',
+  },
 ];
 
 export const DEFAULT_TASKS = [];

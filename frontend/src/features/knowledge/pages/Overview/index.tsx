@@ -2256,7 +2256,7 @@ function KnowledgeList({
             padding: 4,
             background: "var(--bg-card)",
             borderRadius: 12,
-            boxShadow: "0 2px 16px -4px rgba(24, 24, 26, 0.05)",
+            boxShadow: "inset 0 0 0 1px #f4f4f7, 0 2px 16px -4px rgba(24, 24, 26, 0.05)",
           }}
         >
           <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>

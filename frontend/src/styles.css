@@ -1423,6 +1423,20 @@ button:disabled {
   background: #f7f7fa;
 }
 
+@keyframes tool-square-spin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(180deg);
+  }
+}
+
+.tool-square:hover svg {
+  animation: tool-square-spin 0.55s cubic-bezier(0.33, 0.6, 0.3, 1);
+}
+
 .tool-chip {
   display: inline-flex;
   align-items: center;
@@ -1460,6 +1474,24 @@ button:disabled {
 
 .tool-chip svg {
   flex-shrink: 0;
+}
+
+@keyframes auto-chip-bounce {
+  0% {
+    transform: translateY(0);
+  }
+
+  45% {
+    transform: translateY(2px);
+  }
+
+  100% {
+    transform: translateY(0);
+  }
+}
+
+.auto-chip:hover svg {
+  animation: auto-chip-bounce 0.3s ease;
 }
 
 .auto-chip {
@@ -1944,21 +1976,22 @@ button:disabled {
   place-items: center;
   width: 28px;
   height: 28px;
-  border: none;
+  border: 1px solid transparent;
   border-radius: var(--radius-8);
   background: transparent;
-  color: #181819;
-  transition: color 0.15s ease;
+  color: var(--color-icon-disabled);
+  transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
 }
 
 .mic-button:hover {
-  background: var(--color-surface-muted);
-  color: #181819;
+  background: var(--color-neutral-50);
+  color: var(--color-neutral-400);
 }
 
 .mic-button.recording,
 .mic-button.recording:hover {
   background: var(--color-primary);
+  border-color: #3f38b7;
   color: var(--color-surface);
 }
 
@@ -1973,7 +2006,7 @@ button:disabled {
   flex-shrink: 0;
   display: grid;
   place-items: center;
-  border: none;
+  border: 1px solid #3f38b7;
   border-radius: var(--radius-8);
   background: var(--color-primary);
   color: var(--color-surface);
@@ -1986,7 +2019,8 @@ button:disabled {
 
 .send-button-stop,
 .send-button-stop:hover:not(:disabled) {
-  background: var(--color-icon-disabled);
+  background: #d9d9dd;
+  border-color: transparent;
 }
 
 .send-button:active:not(:disabled) {
@@ -1994,7 +2028,8 @@ button:disabled {
 }
 
 .send-button:disabled {
-  background: var(--disabled);
+  background: #d9d9dd;
+  border-color: transparent;
   color: var(--color-surface);
 }
 

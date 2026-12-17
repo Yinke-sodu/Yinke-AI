@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import lottie from 'lottie-web';
-import { Plus, Mic, ArrowUp, Square, FileText, ChevronDown, Check, BookOpen, X as XIcon } from 'lucide-react';
+import { Plus, FileText, ChevronDown, Check, BookOpen, X as XIcon } from 'lucide-react';
 import waveformAnimation from '../assets/waveform.json';
 import modelIcon from '../assets/model-icon.png';
 
@@ -405,7 +405,23 @@ function ContextRing({ percent }) {
 }
 
 function MicIcon() {
-  return <Mic size={18} strokeWidth={1.7} />;
+  return (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 14 14"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.17"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect x="5.25" y="0.6" width="3.5" height="7.6" rx="1.75" />
+      <path d="M2.92 5.83v1.16a4.085 4.085 0 0 0 8.17 0V5.83" />
+      <path d="M7 11.08v1.92" />
+    </svg>
+  );
 }
 
 function WaveformIcon() {
@@ -427,11 +443,30 @@ function WaveformIcon() {
 }
 
 function SendIcon() {
-  return <ArrowUp size={16} strokeWidth={2.2} />;
+  return (
+    <svg
+      width="12"
+      height="12"
+      viewBox="0 0 12 12"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.33"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M1.33 6 6 1.33 10.67 6" />
+      <path d="M6 1.33v9.34" />
+    </svg>
+  );
 }
 
 function StopIcon() {
-  return <Square size={13} fill="currentColor" strokeWidth={0} />;
+  return (
+    <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
+      <rect width="10" height="10" rx="2" fill="currentColor" />
+    </svg>
+  );
 }
 
 function FileIcon() {

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, RefreshCw } from 'lucide-react';
+import { Brain, Check, CircleEllipsis, CirclePlay, Pencil, RefreshCw } from 'lucide-react';
 import Composer from '../../../components/Composer';
 import TaskEditorDialog from '../components/TaskEditorDialog';
 import { DEFAULT_TASKS, QUESTIONS, RECOMMENDATIONS, formatSchedule } from '../data';
@@ -37,6 +37,9 @@ export default function SchedulePage({ composerProps = {}, onAsk, onExit, newTas
   const [flow, setFlow] = useState(() => {
     const saved = loadState();
     const savedAnswers = saved?.answers && typeof saved.answers === 'object' ? saved.answers : {};
+    const savedOrder = Array.isArray(saved?.order)
+      ? saved.order.filter((id) => RECOMMENDATIONS.some((item) => item.id === id))
+      : [];
     return {
       step: saved?.step || 'focus',
       answers: {
@@ -48,13 +51,15 @@ export default function SchedulePage({ composerProps = {}, onAsk, onExit, newTas
       selected: Array.isArray(saved?.selected)
         ? saved.selected
         : RECOMMENDATIONS.slice(0, 2).map((item) => item.id),
-      order:
-        Array.isArray(saved?.order) && saved.order.length
-          ? saved.order
-          : RECOMMENDATIONS.map((item) => item.id),
+      order: [
+        ...savedOrder,
+        ...RECOMMENDATIONS.map((item) => item.id).filter((id) => !savedOrder.includes(id)),
+      ],
     };
   });
   const [editor, setEditor] = useState(null);
+  const [prefOpen, setPrefOpen] = useState(false);
+  const [prefStep, setPrefStep] = useState(0);
   const lastSignalRef = useRef(newTaskSignal);
 
   useEffect(() => {
@@ -70,7 +75,11 @@ export default function SchedulePage({ composerProps = {}, onAsk, onExit, newTas
   }, [newTaskSignal]);
 
   const orderedRecommendations = useMemo(
-    () => flow.order.map((id) => RECOMMENDATIONS.find((item) => item.id === id)).filter(Boolean),
+    () =>
+      flow.order
+        .map((id) => RECOMMENDATIONS.find((item) => item.id === id))
+        .filter(Boolean)
+        .slice(0, 4),
     [flow.order],
   );
 
@@ -120,12 +129,9 @@ export default function SchedulePage({ composerProps = {}, onAsk, onExit, newTas
 
   function refreshRecommendations() {
     setFlow((prev) => {
-      const order = [...prev.order];
-      for (let i = order.length - 1; i > 0; i -= 1) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [order[i], order[j]] = [order[j], order[i]];
-      }
-      return { ...prev, order };
+      const order = [...prev.order.slice(4), ...prev.order.slice(0, 4)];
+      const visible = new Set(order.slice(0, 4));
+      return { ...prev, order, selected: prev.selected.filter((id) => visible.has(id)) };
     });
   }
 
@@ -147,6 +153,31 @@ export default function SchedulePage({ composerProps = {}, onAsk, onExit, newTas
         }));
       return { ...prev, step: 'list', tasks: [...additions, ...prev.tasks] };
     });
+  }
+
+  function runTask(task) {
+    onAsk?.(`立即执行定时任务「${task.title}」：${task.content || task.title}`);
+  }
+
+  function selectPreferenceOption(question, option) {
+    if (question.multiple) {
+      handleSelect(question, option);
+      return;
+    }
+    setFlow((prev) => ({
+      ...prev,
+      answers: { ...prev.answers, [question.key]: option },
+    }));
+  }
+
+  function handlePreferenceNext() {
+    if (prefStep < 2) {
+      setPrefStep(prefStep + 1);
+      return;
+    }
+    refreshRecommendations();
+    setPrefOpen(false);
+    setPrefStep(0);
   }
 
   function openTask(task) {
@@ -176,6 +207,7 @@ export default function SchedulePage({ composerProps = {}, onAsk, onExit, newTas
 
   const questionIndex = STEP_KEYS.indexOf(flow.step);
   const question = questionIndex >= 0 ? QUESTIONS[questionIndex] : null;
+  const prefQuestion = [QUESTIONS[2], QUESTIONS[1], QUESTIONS[0]][prefStep];
 
   return (
     <>
@@ -281,11 +313,18 @@ export default function SchedulePage({ composerProps = {}, onAsk, onExit, newTas
               ) : (
                 <div className="schedule-grid">
                   {flow.tasks.map((task) => (
-                    <button
+                    <div
                       key={task.id}
-                      type="button"
                       className="schedule-card schedule-card-task"
-                      onClick={() => openTask(task)}
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => runTask(task)}
+                      onKeyDown={(event) => {
+                        if (event.key === 'Enter' || event.key === ' ') {
+                          event.preventDefault();
+                          runTask(task);
+                        }
+                      }}
                     >
                       <span className="schedule-card-body">
                         <span className="schedule-card-head">
@@ -297,30 +336,129 @@ export default function SchedulePage({ composerProps = {}, onAsk, onExit, newTas
                       </span>
                       <span className="schedule-task-divider" />
                       <span className="schedule-task-time">{formatSchedule(task)}</span>
-                    </button>
+                      <span className="schedule-task-actions">
+                        <button
+                          type="button"
+                          className="schedule-task-action"
+                          aria-label="运行任务"
+                          data-tooltip="运行任务"
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            runTask(task);
+                          }}
+                        >
+                          <CirclePlay size={16} strokeWidth={1.33} />
+                        </button>
+                        <button
+                          type="button"
+                          className="schedule-task-action"
+                          aria-label="编辑任务"
+                          data-tooltip="编辑任务"
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            openTask(task);
+                          }}
+                        >
+                          <Pencil size={16} strokeWidth={1.33} />
+                        </button>
+                        <button
+                          type="button"
+                          className="schedule-task-action"
+                          aria-label="更多"
+                          data-tooltip="更多"
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            openTask(task);
+                          }}
+                        >
+                          <CircleEllipsis size={16} strokeWidth={1.33} />
+                        </button>
+                      </span>
+                    </div>
                   ))}
                 </div>
               )}
             </section>
 
             <section className="schedule-section">
-              <h2 className="schedule-section-label">推荐方案</h2>
-              <div className="schedule-grid">
-                {orderedRecommendations.map((item) => (
+              <div className="schedule-section-head">
+                <h2 className="schedule-section-label">推荐方案</h2>
+                <div className="schedule-section-actions">
                   <button
-                    key={item.id}
                     type="button"
-                    className="schedule-card"
-                    onClick={() => openTemplate(item)}
+                    className="schedule-refresh"
+                    aria-label="调整推荐偏好"
+                    aria-pressed={prefOpen}
+                    title="调整推荐偏好"
+                    onClick={() => {
+                      setPrefOpen((prev) => !prev);
+                      setPrefStep(0);
+                    }}
                   >
-                    <span className="schedule-card-head">
-                      <span className="schedule-card-title">{item.title}</span>
-                      <span className="schedule-card-cadence">{item.repeat}</span>
-                    </span>
-                    <span className="schedule-card-desc">{item.desc}</span>
+                    <Brain size={16} strokeWidth={2} />
                   </button>
-                ))}
+                  <button
+                    type="button"
+                    className="schedule-refresh"
+                    aria-label="换一批推荐方案"
+                    title="换一批推荐方案"
+                    onClick={refreshRecommendations}
+                  >
+                    <RefreshCw size={16} strokeWidth={2} />
+                  </button>
+                </div>
               </div>
+              {prefOpen ? (
+                <div className="schedule-preference">
+                  <h3 className="schedule-preference-title">{prefQuestion.title}</h3>
+                  <div className="schedule-preference-options">
+                    {prefQuestion.options.map((option) => {
+                      const active = prefQuestion.multiple
+                        ? (flow.answers[prefQuestion.key] || []).includes(option)
+                        : flow.answers[prefQuestion.key] === option;
+                      return (
+                        <button
+                          key={option}
+                          type="button"
+                          className={`schedule-preference-option ${active ? 'is-active' : ''}`}
+                          onClick={() => selectPreferenceOption(prefQuestion, option)}
+                        >
+                          <span className="schedule-preference-radio">
+                            {active && <Check size={9} strokeWidth={3.2} />}
+                          </span>
+                          <span>{option}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <div className="schedule-preference-actions">
+                    <button
+                      type="button"
+                      className="schedule-preference-btn"
+                      onClick={handlePreferenceNext}
+                    >
+                      下一步
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="schedule-grid schedule-rec-list">
+                  {orderedRecommendations.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className="schedule-card"
+                      onClick={() => openTemplate(item)}
+                    >
+                      <span className="schedule-card-head">
+                        <span className="schedule-card-title">{item.title}</span>
+                        <span className="schedule-card-cadence">{item.repeat}</span>
+                      </span>
+                      <span className="schedule-card-desc">{item.desc}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
             </section>
           </div>
         )}
